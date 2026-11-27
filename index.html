@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sổ thông tin</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#3D4FD6">
+<meta name="theme-color" content="#0B1026">
 <link rel="icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js')})</script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
@@ -23,11 +23,25 @@ window.FB_CONFIG={
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <style>
-:root{color-scheme:light;--bg:#F1F3F8;--sf:#FFFFFF;--ink:#1B2236;--mut:#5C6680;--line:#DCE1EC;--ac:#3D4FD6;--acf:#FFFFFF;--dn:#B42318;--avl:32%;--avfg:#FFFFFF;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#12151F;--sf:#1B2030;--ink:#E8ECF8;--mut:#9AA4C0;--line:#2C3350;--ac:#8E9BFF;--acf:#12151F;--dn:#FF8A80;--avl:72%;--avfg:#12151F}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#12151F;--sf:#1B2030;--ink:#E8ECF8;--mut:#9AA4C0;--line:#2C3350;--ac:#8E9BFF;--acf:#12151F;--dn:#FF8A80;--avl:72%;--avfg:#12151F}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+:root{
+  color-scheme:dark;
+  --bg:#0B1026;
+  --sf:#1C2748;
+  --ink:#F5F7FF;
+  --mut:#A0A8C0;
+  --line:#2A3558;
+  --ac:#3478FF;
+  --acf:#FFFFFF;
+  --dn:#FF6B6B;
+  --avl:55%;
+  --avfg:#0B1026;
+  --purple:#895CFF;
+  --mint:#35D6A0;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
 *,*::before,*::after{box-sizing:inherit}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
@@ -102,6 +116,34 @@ label,.lbl{display:block;font-weight:600;font-size:.85rem;margin:7px 0 2px}
 .row2{display:flex;gap:8px;align-items:center}
 .row2 input{flex:1;min-width:0}
 .row2 button{flex:0 0 auto}
+
+/* === Dashboard UI === */
+#home{margin:8px 0 14px}
+.smart-card{background:var(--ac);color:#fff;border-radius:22px;padding:22px 20px;cursor:pointer;box-shadow:0 6px 16px rgba(52,120,255,.35);transition:transform .12s}
+.smart-card:active{transform:scale(.985)}
+.smart-card svg{width:36px;height:36px;margin-bottom:6px}
+.smart-card h2{font-size:1.7rem;margin:2px 0 6px;font-weight:650;letter-spacing:-.02em}
+.smart-card p{margin:0;font-size:.98rem;opacity:.92}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.action-card{background:var(--sf);color:var(--ink);border-radius:20px;padding:20px 16px;cursor:pointer;transition:transform .12s;border:1px solid var(--line)}
+.action-card:active{transform:scale(.985)}
+.action-card svg{width:32px;height:32px;margin-bottom:8px}
+.action-card h3{font-size:1.3rem;margin:0 0 4px;font-weight:600}
+.action-card p{margin:0;font-size:.88rem;color:var(--mut)}
+
+/* Modals */
+#smart-modal,#crop-modal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:300;display:none;align-items:center;justify-content:center;padding:16px}
+#smart-modal.open,#crop-modal.open{display:flex}
+.modal-box{background:var(--sf);border-radius:20px;padding:18px;width:100%;max-width:460px;max-height:88vh;overflow:auto}
+#smart-modal textarea{width:100%;min-height:200px;font:inherit;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--bg);resize:vertical;margin:8px 0}
+.modal-bar{display:flex;gap:10px;margin-top:14px}
+.modal-bar button{flex:1}
+
+/* Crop */
+#crop-stage{position:relative;width:260px;height:260px;margin:8px auto;border-radius:50%;overflow:hidden;background:#111;touch-action:none;box-shadow:0 0 0 3px var(--line)}
+#crop-img{position:absolute;top:0;left:0;cursor:grab;user-select:none;-webkit-user-drag:none;touch-action:none}
+#crop-zoom{width:100%;margin:10px 0 6px}
+
 </style>
 </head>
 <body>
@@ -118,9 +160,41 @@ label,.lbl{display:block;font-weight:600;font-size:.85rem;margin:7px 0 2px}
 <input id="cd" placeholder="Nhập code" maxlength="6" autocapitalize="characters" autocomplete="off" aria-label="Code chia sẻ" style="max-width:130px;text-transform:uppercase">
 <button id="im" class="ghost">Nhập</button>
 </div>
-<div class="bar">
-<input id="q" type="search" placeholder="Tìm theo tên, số, Gmail…" aria-label="Tìm kiếm">
-<button id="add" class="pri" disabled>Thêm người</button>
+
+<div id="home">
+  <div class="smart-card" id="smart-open" role="button" tabindex="0">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11v6"/><path d="m9 14 3-3 3 3"/></svg>
+    <h2>Smart Paste</h2>
+    <p>Dán nội dung để tự động điền thông tin</p>
+  </div>
+  <div class="actions">
+    <div class="action-card" id="add-open" role="button" tabindex="0">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#35D6A0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="16" y1="11" x2="22" y2="11"/></svg>
+      <h3>Thêm hồ sơ</h3>
+      <p>Tạo hồ sơ mới</p>
+    </div>
+    <div class="action-card" id="search-open" role="button" tabindex="0">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#895CFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <h3>Tìm kiếm</h3>
+      <p>Tra cứu hồ sơ</p>
+    </div>
+  </div>
+</div>
+
+<div class="bar" id="search-bar" hidden>
+  <select id="search-field" aria-label="Chọn phần tìm kiếm" style="flex:0 0 auto;max-width:150px;background:var(--sf);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px 8px;font:inherit;min-height:40px">
+    <option value="">Tất cả</option>
+    <option value="name">Tên</option>
+    <option value="sbd">Số báo danh</option>
+    <option value="phone">Điện thoại</option>
+    <option value="email">Gmail</option>
+    <option value="hobby">Sở thích</option>
+    <option value="address">Địa chỉ</option>
+    <option value="dob">Ngày sinh</option>
+    <option value="stt">Số thứ tự</option>
+  </select>
+  <input id="q" type="search" placeholder="Tìm (chọn phần bên trái)…" aria-label="Tìm kiếm">
+  <button id="add" class="pri" disabled style="display:none">Thêm người</button>
 </div>
 <section id="panel" hidden>
 <h2 id="ttl">Thêm người</h2>
@@ -177,11 +251,39 @@ label,.lbl{display:block;font-weight:600;font-size:.85rem;margin:7px 0 2px}
 </div>
 <div id="list"></div>
 </main>
+
+<!-- Smart Paste -->
+<div id="smart-modal">
+  <div class="modal-box">
+    <h2 style="margin:0 0 8px">Smart Paste</h2>
+    <p style="color:var(--mut);font-size:.9rem;margin:0 0 10px">Dán nội dung để tự động điền thông tin vào hồ sơ.</p>
+    <textarea id="paste-text" placeholder="Dán họ tên, số điện thoại, Gmail, ngày sinh, địa chỉ, sở thích..."></textarea>
+    <div class="modal-bar">
+      <button type="button" id="smart-cancel" class="ghost">Hủy</button>
+      <button type="button" id="smart-parse" class="pri">Phân tích & Điền</button>
+    </div>
+  </div>
+</div>
+
+<!-- Điều chỉnh khung avatar -->
+<div id="crop-modal">
+  <div class="modal-box">
+    <h2 style="margin:0 0 10px">Điều chỉnh khung avatar</h2>
+    <div id="crop-stage"><img id="crop-img" alt=""></div>
+    <label for="crop-zoom" style="display:block;font-size:.85rem;color:var(--mut);margin-top:4px">Thu phóng</label>
+    <input id="crop-zoom" type="range" min="0.8" max="3" step="0.05" value="1">
+    <div class="modal-bar">
+      <button type="button" id="crop-cancel" class="ghost">Hủy</button>
+      <button type="button" id="crop-ok" class="pri">Dùng ảnh này</button>
+    </div>
+  </div>
+</div>
+
 <script>
 (function(){
 var $=function(s){return document.querySelector(s)};
 var KEY='so-thong-tin-v1';
-var items=[],ref=null,ready=false,editId=null,q='',armed=null,note='',st,armT;
+var items=[],ref=null,ready=false,editId=null,q='',searchField='',armed=null,note='',st,armT;
 
 function h(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
@@ -258,21 +360,92 @@ function render(){
   $('#add').disabled=!ready;
   $('#count').textContent=items.length?items.length+' người':'';
   var k=q.trim().toLowerCase();
-  var rows=items.filter(function(p){return !k||[p.name,p.sbd,p.phone,p.email,p.hobby,p.address,fmt(p.dob),p.stt].join(' ').toLowerCase().includes(k)});
+  var rows=items;
+  if(k){
+    var keywords=k.split(/\s+/).filter(Boolean);
+    rows=items.map(function(p){
+      var score=smartMatch(p,keywords,searchField);
+      return score>0?{p:p,score:score}:null;
+    }).filter(Boolean).sort(function(a,b){return b.score-a.score}).map(function(x){return x.p});
+  }
   if(!rows.length){
     list.append(h('p','empty',items.length?'Không tìm thấy kết quả.':ready?'Chưa có ai. Bấm “Thêm người” để lưu thông tin đầu tiên.':''));
     return;
   }
-  rows.sort(function(a,b){
-    var sa=a.stt!=null?a.stt:1e9, sb=b.stt!=null?b.stt:1e9;
-    if(sa!==sb)return sa-sb;
-    return a.name.localeCompare(b.name,'vi');
-  });
+  if(!k){
+    rows.sort(function(a,b){
+      var sa=a.stt!=null?a.stt:1e9, sb=b.stt!=null?b.stt:1e9;
+      if(sa!==sb)return sa-sb;
+      return a.name.localeCompare(b.name,'vi');
+    });
+  }
   rows.forEach(function(p){list.append(card(p))});
+}
+
+function normalize(s){
+  return (s||'').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/\s+/g,' ').trim();
+}
+function smartMatch(p,keywords,field){
+  var fields={
+    name:normalize(p.name),
+    sbd:normalize(p.sbd),
+    phone:(p.phone||'').replace(/[^\d]/g,''),
+    email:normalize(p.email),
+    hobby:normalize(p.hobby),
+    address:normalize(p.address),
+    dob:fmt(p.dob)||'',
+    stt:String(p.stt||'')
+  };
+  if(field && fields.hasOwnProperty(field)){
+    // Chỉ tìm trong phần đã chọn
+    var target = fields[field];
+    var score=0;
+    for(var i=0;i<keywords.length;i++){
+      var kw=normalize(keywords[i]);
+      if(!kw)continue;
+      var matched=false;
+      if(field==='phone'){
+        var digits=kw.replace(/\s/g,'');
+        if(/^\d+$/.test(digits) && target.includes(digits)){
+          score+=10; matched=true;
+        }
+      }else if(field==='name'){
+        if(target.includes(kw)){score+=10; matched=true;}
+        else if(target.split(/\s+/).some(function(w){return w.indexOf(kw)===0})){score+=8; matched=true;}
+      }else{
+        if(target.includes(kw)){score+=8; matched=true;}
+      }
+      if(!matched) return 0;
+    }
+    return score > 0 ? score : 1;
+  }
+  // Tìm tất cả các phần (logic cũ)
+  var allText=Object.values(fields).join(' ');
+  var score=0;
+  for(var i=0;i<keywords.length;i++){
+    var kw=normalize(keywords[i]);
+    if(!kw)continue;
+    var matched=false;
+    // phone exact digits
+    if(/^\d+$/.test(kw.replace(/\s/g,'')) && fields.phone.includes(kw.replace(/\s/g,''))){
+      score+=8;matched=true;
+    }
+    // name boost
+    if(fields.name.includes(kw)){score+=6;matched=true;}
+    // other fields
+    if(!matched && allText.includes(kw)){score+=3;matched=true;}
+    // partial / fuzzy-ish (starts with or close)
+    if(!matched){
+      if(fields.name.indexOf(kw)===0 || fields.name.split(' ').some(function(w){return w.indexOf(kw)===0})){score+=4;matched=true;}
+    }
+    if(!matched) return 0; // all keywords must match
+  }
+  return score;
 }
 
 function openForm(p){
   editId=p?p.id:null;
+  window._croppedPhoto=null;
   $('#f-stt').value=p&&p.stt!=null?p.stt:(editId? '': nextStt());
   $('#f-color').value=p&&p.color?p.color:'#3D4FD6';
   $('#f-photo').value='';
@@ -311,6 +484,8 @@ function submit(){
   var color=$('#f-color').value||undefined;
   var file=$('#f-photo').files[0];
   function doSave(photo){
+    // Ưu tiên ảnh đã crop nếu có
+    if(window._croppedPhoto){photo=window._croppedPhoto;window._croppedPhoto=null;}
     var p={id:editId||uid(),stt:stt,color:color,photo:photo,name:v('#f-name'),dob:$('#f-dob').value,sbd:v('#f-sbd'),phone:v('#f-phone'),email:v('#f-email'),hobby:v('#f-hobby'),address:v('#f-address'),lat:$('#f-lat').value?parseFloat($('#f-lat').value):null,lng:$('#f-lng').value?parseFloat($('#f-lng').value):null};
     if(!p.name){err('Nhập họ tên để lưu.');return}
     if(p.phone&&!/^[0-9+()\-.\s]{6,20}$/.test(p.phone)){err('Số điện thoại chưa đúng, ví dụ 0912 345 678.');return}
@@ -322,7 +497,9 @@ function submit(){
     items=editId?items.map(function(x){return x.id===editId?p:x}):items.concat([p]);
     persist();closeForm();render();
   }
-  if(file){
+  if(window._croppedPhoto){
+    doSave(window._croppedPhoto);
+  }else if(file){
     shrinkImg(file).then(doSave,function(){err('Không đọc được ảnh. Hãy thử ảnh khác.')});
   }else{
     doSave(null);
@@ -340,6 +517,22 @@ $('#add').onclick=function(){openForm(null)};
 $('#save').onclick=submit;
 $('#cancel').onclick=closeForm;
 $('#q').oninput=function(e){q=e.target.value;render()};
+$('#search-field').onchange=function(e){
+  searchField=e.target.value;
+  var ph={
+    '':'Tìm tất cả…',
+    'name':'Tìm trong tên…',
+    'sbd':'Tìm số báo danh…',
+    'phone':'Tìm số điện thoại…',
+    'email':'Tìm Gmail…',
+    'hobby':'Tìm sở thích…',
+    'address':'Tìm địa chỉ…',
+    'dob':'Tìm ngày sinh…',
+    'stt':'Tìm số thứ tự…'
+  };
+  $('#q').placeholder=ph[searchField]||'Tìm…';
+  render();
+};
 $('#panel').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();submit()}};
 $('#f-dob').max=new Date().toISOString().slice(0,10);
 
@@ -501,17 +694,97 @@ $('#map-ok').onclick=function(){
   $('#map-modal').classList.remove('open');
 };
 
-// Chọn ảnh đẹp hơn
+// Chọn ảnh + bước điều chỉnh khung avatar
+var cropState = {scale:1, x:0, y:0, dragging:false, startX:0, startY:0, imgW:0, imgH:0};
 $('#pick-photo').onclick=function(){$('#f-photo').click()};
 $('#f-photo').onchange=function(){
   var file=this.files[0];
   if(!file)return;
   var reader=new FileReader();
   reader.onload=function(){
-    $('#photo-preview').src=reader.result;
-    $('#photo-preview').style.display='block';
+    var img=$('#crop-img');
+    img.src=reader.result;
+    img.onload=function(){
+      cropState.imgW=img.naturalWidth;
+      cropState.imgH=img.naturalHeight;
+      cropState.scale=1;
+      cropState.x=0;
+      cropState.y=0;
+      $('#crop-zoom').value=1;
+      applyCropTransform();
+      $('#crop-modal').classList.add('open');
+    };
   };
   reader.readAsDataURL(file);
+};
+function applyCropTransform(){
+  var img=$('#crop-img');
+  var stage=$('#crop-stage');
+  var s=cropState.scale;
+  var w=cropState.imgW * s;
+  var h=cropState.imgH * s;
+  // center by default
+  var baseX = (stage.clientWidth - w)/2 + cropState.x;
+  var baseY = (stage.clientHeight - h)/2 + cropState.y;
+  img.style.width=w+'px';
+  img.style.height=h+'px';
+  img.style.left=baseX+'px';
+  img.style.top=baseY+'px';
+}
+$('#crop-zoom').oninput=function(){
+  cropState.scale=parseFloat(this.value);
+  applyCropTransform();
+};
+// Drag on crop stage
+(function(){
+  var stage=$('#crop-stage'), img=$('#crop-img');
+  function start(e){
+    cropState.dragging=true;
+    var p=e.touches?e.touches[0]:e;
+    cropState.startX=p.clientX - cropState.x;
+    cropState.startY=p.clientY - cropState.y;
+    img.style.cursor='grabbing';
+  }
+  function move(e){
+    if(!cropState.dragging)return;
+    e.preventDefault();
+    var p=e.touches?e.touches[0]:e;
+    cropState.x = p.clientX - cropState.startX;
+    cropState.y = p.clientY - cropState.startY;
+    applyCropTransform();
+  }
+  function end(){cropState.dragging=false;img.style.cursor='grab';}
+  stage.addEventListener('mousedown',start);
+  stage.addEventListener('touchstart',start,{passive:false});
+  window.addEventListener('mousemove',move);
+  window.addEventListener('touchmove',move,{passive:false});
+  window.addEventListener('mouseup',end);
+  window.addEventListener('touchend',end);
+})();
+$('#crop-cancel').onclick=function(){
+  $('#crop-modal').classList.remove('open');
+  $('#f-photo').value='';
+};
+$('#crop-ok').onclick=function(){
+  // Crop to circle (square canvas then mask, but for avatar we store square crop of the visible area)
+  var stage=$('#crop-stage');
+  var size=260;
+  var canvas=document.createElement('canvas');
+  canvas.width=canvas.height=size;
+  var ctx=canvas.getContext('2d');
+  var img=$('#crop-img');
+  var s=cropState.scale;
+  var w=cropState.imgW*s, h=cropState.imgH*s;
+  var dx=(stage.clientWidth - w)/2 + cropState.x;
+  var dy=(stage.clientHeight - h)/2 + cropState.y;
+  // draw the portion that is inside the circle (approx square)
+  ctx.drawImage(img, -dx, -dy, w, h);
+  var data=canvas.toDataURL('image/jpeg',0.85);
+  $('#photo-preview').src=data;
+  $('#photo-preview').style.display='block';
+  // store the cropped as the photo for save (we'll use a hidden or override in submit)
+  window._croppedPhoto=data;
+  $('#crop-modal').classList.remove('open');
 };
 // Bảng màu: các tông vừa, đủ nổi trên cả nền sáng và tối
 var PALETTE=[['#3D4FD6','Chàm'],['#2F80ED','Xanh dương'],['#0E9FB0','Xanh ngọc'],['#1E9E6A','Xanh lá'],['#E8A800','Vàng'],['#F07A0E','Cam'],['#E5484D','Đỏ'],['#E5458A','Hồng'],['#8B4FD0','Tím'],['#A06B45','Nâu'],['#64748B','Xám']];
@@ -555,6 +828,81 @@ PALETTE.forEach(function(c){
 cWrap.onclick=function(){var open=pk.hidden;pk.hidden=!open;cWrap.setAttribute('aria-expanded',open?'true':'false')};
 [pkH,pkS,pkL].forEach(function(e){e.oninput=function(){setColor(toHex(+pkH.value,+pkS.value,+pkL.value),true)}});
 setColor(cInp.value);
+
+// === Dashboard actions ===
+$('#smart-open').onclick=function(){
+  $('#paste-text').value='';
+  $('#smart-modal').classList.add('open');
+  setTimeout(function(){$('#paste-text').focus()},100);
+};
+$('#smart-cancel').onclick=function(){$('#smart-modal').classList.remove('open')};
+$('#smart-parse').onclick=function(){
+  var text=$('#paste-text').value.trim();
+  if(!text){say('Hãy dán nội dung trước.',2000);return}
+  var data=parseSmartPaste(text);
+  $('#smart-modal').classList.remove('open');
+  openForm(null);
+  // fill form
+  if(data.name)$('#f-name').value=data.name;
+  if(data.phone)$('#f-phone').value=data.phone;
+  if(data.email)$('#f-email').value=data.email;
+  if(data.dob)$('#f-dob').value=data.dob;
+  if(data.address)$('#f-address').value=data.address;
+  if(data.hobby)$('#f-hobby').value=data.hobby;
+  if(data.sbd)$('#f-sbd').value=data.sbd;
+  say('Đã điền thông tin từ Smart Paste. Hãy kiểm tra và lưu.',3000);
+};
+function parseSmartPaste(text){
+  var r={};
+  // Phone
+  var pm=text.match(/(?:\+84|0)[\d\s\-\.\(\)]{8,15}/);
+  if(pm) r.phone=pm[0].replace(/[^\d+]/g,'').replace(/^84/,'0');
+  // Email
+  var em=text.match(/[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}/i);
+  if(em) r.email=em[0];
+  // DOB dd/mm/yyyy or dd-mm-yyyy or yyyy-mm-dd
+  var dm=text.match(/(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})/) || text.match(/(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})/);
+  if(dm){
+    if(dm[0].match(/^\d{4}/)) r.dob=dm[1]+'-'+dm[2].padStart(2,'0')+'-'+dm[3].padStart(2,'0');
+    else r.dob=dm[3]+'-'+dm[2].padStart(2,'0')+'-'+dm[1].padStart(2,'0');
+  }
+  // Keywords
+  var lines=text.split(/\n+/);
+  lines.forEach(function(line){
+    var l=line.toLowerCase();
+    if(/họ\s*tên|tên|name/.test(l) && !r.name){
+      r.name=line.replace(/^[^:：]*[:：]\s*/i,'').trim();
+    }
+    if(/địa\s*chỉ|address|đc/.test(l) && !r.address){
+      r.address=line.replace(/^[^:：]*[:：]\s*/i,'').trim();
+    }
+    if(/sở\s*thích|hobby|thích/.test(l) && !r.hobby){
+      r.hobby=line.replace(/^[^:：]*[:：]\s*/i,'').trim();
+    }
+    if(/số\s*báo\s*danh|sbd/.test(l) && !r.sbd){
+      r.sbd=line.replace(/^[^:：]*[:：]\s*/i,'').trim();
+    }
+  });
+  // Fallback name: first non-empty line that looks like a name (no @, no long numbers)
+  if(!r.name){
+    for(var i=0;i<lines.length;i++){
+      var ln=lines[i].trim();
+      if(ln && ln.length>2 && ln.length<60 && !/@/.test(ln) && !/\d{6,}/.test(ln) && !/địa chỉ|số|email|gmail/i.test(ln)){
+        r.name=ln.replace(/^[^:：]*[:：]\s*/i,'').trim();
+        break;
+      }
+    }
+  }
+  return r;
+}
+
+$('#add-open').onclick=function(){openForm(null)};
+$('#search-open').onclick=function(){
+  var sb=$('#search-bar');
+  sb.hidden=false;
+  $('#q').focus();
+  $('#q').scrollIntoView({block:'center'});
+};
 
 render();
 init();
